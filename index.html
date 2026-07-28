@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HemoXP | Lobby Gamer</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0d0f17;
+      --panel: rgba(18, 20, 30, 0.96);
+      --purple: #8a2be2;
+      --neon: #00ff88;
+      --neon-red: #ff2a5f;
+      --text: #e8e8ff;
+      --muted: #a1a1d8;
+      --shadow: 0 0 30px rgba(138, 43, 226, 0.18);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: radial-gradient(circle at top left, rgba(138, 43, 226, 0.15), transparent 25%),
+                  radial-gradient(circle at bottom right, rgba(0, 255, 136, 0.12), transparent 20%),
+                  var(--bg);
+      color: var(--text);
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .app-shell {
+      width: min(1240px, 100%);
+      display: grid;
+      gap: 24px;
+      grid-template-columns: 1fr;
+    }
+
+    header.lobby {
+      background: linear-gradient(180deg, rgba(18,20,30,0.98), rgba(13,15,23,0.96));
+      border: 1px solid rgba(138,43,226,0.18);
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    header.lobby::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 20% 20%, rgba(138,43,226,0.12), transparent 15%),
+                  radial-gradient(circle at 85% 10%, rgba(255,42,95,0.12), transparent 15%);
+      pointer-events: none;
+    }
+
+    .lobby-top {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      position: relative;
+      z-index: 1;
+      flex-wrap: wrap;
+    }
+
+    .avatar {
+      width: 96px;
+      height: 96px;
+      border-radius: 30px;
+      border: 2px solid rgba(138,43,226,0.8);
+      background: radial-gradient(circle at 30% 30%, #8a2be2, #1a1d2d 60%);
+      display: grid;
+      place-items: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 0 24px rgba(138, 43, 226, 0.22);
+    }
+
+    .avatar::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle at 20% 20%, rgba(255,255,255,0.18), transparent 15%),
+                        radial-gradient(circle at 80% 80%, rgba(0,255,136,0.12), transparent 12%);
+    }
+
+    .avatar-icon {
+      font-size: 2.3rem;
+      filter: drop-shadow(0 0 8px rgba(255,255,255,0.15));
+    }
+
+    .player-info {
+      display: grid;
+      gap: 10px;
+      max-width: 540px;
+    }
+
+    .player-info h1 {
+      font-size: clamp(1.6rem, 2.5vw, 2.4rem);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #f7f5ff;
+    }
+
+    .player-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .badge {
+      margin-top: 18px;
+      background: linear-gradient(135deg, rgba(138,43,226,0.18), rgba(255,42,95,0.14));
+      border: 1px solid rgba(255,42,95,0.3);
+      padding: 16px 20px;
+      border-radius: 24px;
+      box-shadow: 0 0 30px rgba(138, 43, 226, 0.16);
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 0.04em;
+      max-width: fit-content;
+    }
+
+    .badge span {
+      display: block;
+      opacity: 0.85;
+      font-size: 0.85rem;
+      color: var(--neon);
+      margin-bottom: 6px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .tab-button {
+      border: 1px solid rgba(138, 43, 226, 0.2);
+      border-radius: 20px;
+      background: rgba(255,255,255,0.03);
+      color: var(--text);
+      padding: 16px 18px;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+      min-height: 84px;
+      display: grid;
+      place-items: start left;
+    }
+
+    .tab-button.active {
+      border-color: rgba(0,255,136,0.55);
+      background: rgba(0,255,136,0.08);
+      transform: translateY(-2px);
+    }
+
+    .tab-button strong {
+      display: block;
+      font-size: 1.02rem;
+      margin-bottom: 4px;
+    }
+
+    .tab-button small {
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    main.content {
+      display: grid;
+      gap: 24px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid rgba(138,43,226,0.14);
+      border-radius: 28px;
+      padding: 24px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.18);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel h2 {
+      font-size: 1.4rem;
+      margin-bottom: 18px;
+      letter-spacing: 0.02em;
+      color: #f2f2ff;
+    }
+
+    .panel .subtitle {
+      color: var(--muted);
+      margin-bottom: 18px;
+      line-height: 1.6;
+    }
+
+    .blood-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .blood-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(138,43,226,0.14);
+      border-radius: 20px;
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .blood-card.critical {
+      border-color: rgba(255,42,95,0.8);
+      box-shadow: 0 0 24px rgba(255,42,95,0.2);
+      animation: glowPulse 1.6s ease-in-out infinite;
+    }
+
+    @keyframes glowPulse {
+      0%, 100% { box-shadow: 0 0 16px rgba(255,42,95,0.2), 0 0 28px rgba(255,42,95,0.12); }
+      50% { box-shadow: 0 0 28px rgba(255,42,95,0.4), 0 0 42px rgba(255,42,95,0.22); }
+    }
+
+    .blood-card .type {
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .blood-card .progress {
+      height: 12px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .blood-card .progress span {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, var(--purple), var(--neon));
+      border-radius: 999px;
+      position: relative;
+      transition: width 0.8s ease;
+    }
+
+    .blood-card .value {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .emergency-tag {
+      color: var(--neon-red);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      background: rgba(255,42,95,0.08);
+      padding: 6px 10px;
+      border-radius: 999px;
+      width: fit-content;
+      margin-top: 6px;
+    }
+
+    .raid-card {
+      display: grid;
+      gap: 18px;
+      border-radius: 28px;
+      padding: 26px;
+      background: linear-gradient(180deg, rgba(255,42,95,0.12), rgba(13,15,23,0.95));
+      border: 1px solid rgba(255,42,95,0.22);
+    }
+
+    .raid-card h3 {
+      font-size: 1.5rem;
+      margin-bottom: 6px;
+      color: #fff;
+    }
+
+    .raid-alert {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(255,42,95,0.14);
+      color: #fff;
+      font-weight: 700;
+      width: fit-content;
+      letter-spacing: 0.03em;
+    }
+
+    .raid-details {
+      display: grid;
+      gap: 12px;
+      color: var(--text);
+    }
+
+    .raid-details li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      list-style: none;
+      padding-left: 4px;
+    }
+
+    .raid-details li::before {
+      content: "▹";
+      color: var(--neon);
+    }
+
+    .raid-button {
+      margin-top: 6px;
+      background: linear-gradient(135deg, #8a2be2, #00ff88);
+      border: none;
+      color: #071109;
+      font-weight: 800;
+      padding: 16px 22px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.2s ease, filter 0.2s ease;
+      width: fit-content;
+    }
+
+    .raid-button:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+
+    .pet-card {
+      display: grid;
+      gap: 18px;
+      border-radius: 28px;
+      padding: 26px;
+      background: linear-gradient(180deg, rgba(0,255,136,0.1), rgba(13,15,23,0.96));
+      border: 1px solid rgba(0,255,136,0.18);
+    }
+
+    .pet-top {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .pet-avatar {
+      width: 86px;
+      height: 86px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, rgba(138,43,226,0.35), rgba(0,255,136,0.2));
+      border: 1px solid rgba(138,43,226,0.22);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 22px rgba(0,255,136,0.16);
+      position: relative;
+    }
+
+    .pet-avatar::after {
+      content: "PET";
+      color: #fff;
+      letter-spacing: 0.18em;
+      font-size: 0.8rem;
+      position: absolute;
+      top: 10px;
+      left: 12px;
+    }
+
+    .pet-info {
+      display: grid;
+      gap: 8px;
+    }
+
+    .pet-info strong {
+      font-size: 1rem;
+    }
+
+    .pet-info p {
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .pet-progress {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.96rem;
+      color: var(--text);
+    }
+
+    .pet-progress .progress {
+      flex: 1;
+      height: 14px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .pet-progress .progress span {
+      width: 68%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--neon), rgba(138,43,226,0.95));
+      border-radius: 999px;
+    }
+
+    .tab-panel {
+      display: none;
+      gap: 24px;
+    }
+
+    .tab-panel.active {
+      display: grid;
+    }
+
+    .checkin-card,
+    .shop-card {
+      display: grid;
+      gap: 18px;
+    }
+
+    .checkin-preview {
+      display: grid;
+      gap: 18px;
+      border: 1px solid rgba(138,43,226,0.18);
+      border-radius: 24px;
+      padding: 22px;
+      background: rgba(255,255,255,0.02);
+    }
+
+    .qr-window {
+      width: min(340px, 100%);
+      aspect-ratio: 1 / 1;
+      background: linear-gradient(180deg, rgba(13,15,23,0.98), rgba(18,20,30,0.98));
+      border: 2px solid rgba(138,43,226,0.24);
+      border-radius: 24px;
+      display: grid;
+      place-items: center;
+      position: relative;
+      box-shadow: inset 0 0 22px rgba(138,43,226,0.12);
+    }
+
+    .qr-code {
+      width: 72%;
+      height: 72%;
+      background: repeating-linear-gradient(0deg, transparent, transparent 8px, rgba(255,255,255,0.08) 8px, rgba(255,255,255,0.08) 14px),
+                  repeating-linear-gradient(90deg, transparent, transparent 8px, rgba(255,255,255,0.08) 8px, rgba(255,255,255,0.08) 14px);
+      border-radius: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .qr-code::before,
+    .qr-code::after {
+      content: "";
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border: 4px solid #fff;
+      border-radius: 6px;
+    }
+
+    .qr-code::before { left: 14px; top: 14px; }
+    .qr-code::after { right: 14px; bottom: 14px; }
+
+    .checkin-button,
+    .purchase-button {
+      border: none;
+      border-radius: 999px;
+      padding: 16px 20px;
+      cursor: pointer;
+      font-weight: 700;
+      color: #071109;
+      background: linear-gradient(135deg, #8a2be2, #00ff88);
+      transition: transform 0.2s ease, filter 0.2s ease;
+      width: fit-content;
+    }
+
+    .checkin-button:hover,
+    .purchase-button:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .shop-item {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(138,43,226,0.16);
+      border-radius: 22px;
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+      min-height: 220px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .shop-item strong {
+      display: block;
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+    }
+
+    .shop-item p {
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .shop-cost {
+      margin-top: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      color: var(--neon);
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .shop-item button {
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .store-notice {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .alert-toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      background: rgba(13,15,23,0.96);
+      border: 1px solid rgba(138,43,226,0.24);
+      border-radius: 20px;
+      padding: 16px 18px;
+      box-shadow: 0 0 30px rgba(138,43,226,0.25);
+      color: #fff;
+      z-index: 50;
+      display: none;
+      min-width: 280px;
+    }
+
+    .alert-toast.show {
+      display: block;
+      animation: toastPop 0.42s ease;
+    }
+
+    @keyframes toastPop {
+      from { transform: translateY(12px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .status-pill {
+      background: rgba(138,43,226,0.12);
+      border: 1px solid rgba(138,43,226,0.18);
+      border-radius: 999px;
+      padding: 10px 14px;
+      color: #fff;
+      letter-spacing: 0.03em;
+    }
+
+    @media (max-width: 860px) {
+      .blood-grid,
+      .tabs,
+      .raid-details,
+      .shop-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .lobby-top {
+        gap: 16px;
+      }
+
+      .tab-button {
+        min-height: auto;
+      }
+    }
+
+    @media (max-width: 560px) {
+      body {
+        padding: 16px;
+      }
+
+      .app-shell {
+        gap: 18px;
+      }
+
+      header.lobby,
+      .panel {
+        padding: 20px;
+        border-radius: 24px;
+      }
+
+      .badge,
+      .raid-button,
+      .checkin-button,
+      .purchase-button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="lobby">
+      <div class="lobby-top">
+        <div class="avatar" aria-label="Avatar Gamer Alex_Gamer99">
+          <div class="avatar-icon">🎮</div>
+        </div>
+        <div class="player-info">
+          <h1>Alex_Gamer99</h1>
+          <div class="player-meta">
+            <span>Nível 12</span>
+            <span>•</span>
+            <span id="xpValue">2.400 XP</span>
+          </div>
+          <div class="badge">
+            <span>CLASSE BIO</span>
+            O- (Tanque/Doador Universal)
+          </div>
+        </div>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Navegação por abas">
+        <button class="tab-button active" data-tab="raids" type="button" role="tab" aria-selected="true">
+          <strong>Raides / Lobby</strong>
+          <small>Missões ativas e status do HEMOPE</small>
+        </button>
+        <button class="tab-button" data-tab="checkin" type="button" role="tab" aria-selected="false">
+          <strong>Check-in & QR</strong>
+          <small>Validar doação e ganhar XP</small>
+        </button>
+        <button class="tab-button" data-tab="shop" type="button" role="tab" aria-selected="false">
+          <strong>Loja / Inventário</strong>
+          <small>Troque XP por recompensas</small>
+        </button>
+      </div>
+    </header>
+
+    <main class="content">
+      <section class="panel tab-panel active" id="raidsPanel" role="tabpanel">
+        <div>
+          <h2>Barras de Vida do HemoPE</h2>
+          <p class="subtitle">Controle os estoques de sangue com estilo gamificado. Tipos críticos mostram alerta visual e borda pulsante.</p>
+        </div>
+        <div class="blood-grid" id="bloodGrid"></div>
+      </section>
+
+      <section class="panel tab-panel active" id="missionPanel" role="tabpanel">
+        <div class="raid-card">
+          <div class="raid-alert">RAIDE DE EMERGÊNCIA</div>
+          <h3>Invasão da Escassez de O-</h3>
+          <p class="subtitle">A hora é agora: aumente o estoque O- e receba recompensas exclusivas para gamers e heróis da causa animal.</p>
+          <ul class="raid-details">
+            <li>Doação gera +500 XP</li>
+            <li>Código de 100 ROBUX/V-Bucks</li>
+            <li>+2kg de ração para ONGs parceiras</li>
+          </ul>
+          <button class="raid-button" id="raidButton" type="button">ACEITAR RAIDE & AGENDAR</button>
+        </div>
+      </section>
+
+      <section class="panel tab-panel active" id="petPanel" role="tabpanel">
+        <div class="pet-card">
+          <div class="pet-top">
+            <div class="pet-avatar" aria-hidden="true"></div>
+            <div class="pet-info">
+              <strong>Pet da Guilda: BioPaw</strong>
+              <p>Seu companheiro virtual evolui a cada doação realizada, ligando sangue humano a apoio animal nos abrigos parceiros.</p>
+            </div>
+          </div>
+          <div class="pet-progress">
+            <span>Lvl 4 / 8</span>
+            <div class="progress"><span></span></div>
+            <span>68%</span>
+          </div>
+          <p class="store-notice">NP: Cada missão completada fortalece o mascote e gera doação automática de ração para pet shops e ONG's amigas.</p>
+        </div>
+      </section>
+
+      <section class="panel tab-panel" id="checkinPanel" role="tabpanel">
+        <div class="checkin-card">
+          <div>
+            <h2>Check-in & QR Code</h2>
+            <p class="subtitle">Use o simulador de QR para validar a doação no hemocentro e garantir XP instantâneo.</p>
+          </div>
+          <div class="checkin-preview">
+            <div class="qr-window" aria-label="Simulador de QR Code HEMOPE">
+              <div class="qr-code"></div>
+            </div>
+            <button class="checkin-button" id="checkinButton" type="button">Validar Doação no Hemocentro</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel tab-panel" id="shopPanel" role="tabpanel">
+        <div class="shop-card">
+          <div>
+            <h2>Loja de Recompensas</h2>
+            <p class="subtitle">Troque XP por itens gamer, cupons e descontos pet. Escolha com sabedoria para maximizar benefícios.</p>
+          </div>
+          <div class="shop-grid" id="shopGrid"></div>
+          <div class="status-bar">
+            <div class="status-pill">Saldo atual: <span id="xpDisplay">2.400 XP</span></div>
+            <div class="status-pill">Inventário digital: Cartões e Cupons prontos para resgatar</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="alert-toast" id="toast"></div>
+
+  <script>
+    const bloodTypes = [
+      { type: 'A+', percent: 60 },
+      { type: 'A-', percent: 55 },
+      { type: 'B+', percent: 45 },
+      { type: 'B-', percent: 20, critical: true },
+      { type: 'AB+', percent: 50 },
+      { type: 'AB-', percent: 33 },
+      { type: 'O+', percent: 42 },
+      { type: 'O-', percent: 15, critical: true }
+    ];
+
+    const rewards = [
+      {
+        title: 'Cartão de 100 Robux',
+        description: 'Resgate XP por créditos virtuais para usar no jogo e fortalecer seu inventário gamer.',
+        cost: 1200,
+        id: 'robux'
+      },
+      {
+        title: 'Cupom Steam/PSN',
+        description: 'Ganhe um cupom digital para jogos, DLCs ou assinaturas premium.',
+        cost: 1000,
+        id: 'steam'
+      },
+      {
+        title: 'Desconto Pet Shop/Veterinário',
+        description: 'Apoie seu pet real com desconto em serviços e produtos de cuidados.',
+        cost: 900,
+        id: 'pet'
+      }
+    ];
+
+    let currentXp = 2400;
+    let hasScheduledRaid = false;
+
+    const bloodGrid = document.getElementById('bloodGrid');
+    const shopGrid = document.getElementById('shopGrid');
+    const xpValueText = document.getElementById('xpValue');
+    const xpDisplayText = document.getElementById('xpDisplay');
+    const toast = document.getElementById('toast');
+
+    const renderBloodCards = () => {
+      bloodGrid.innerHTML = '';
+      bloodTypes.forEach(item => {
+        const card = document.createElement('article');
+        card.className = `blood-card${item.critical ? ' critical' : ''}`;
+        card.innerHTML = `
+          <div class="type">${item.type}</div>
+          <div class="progress"><span style="width: ${item.percent}%"></span></div>
+          <div class="value"><span>${item.percent}%</span><span>Estoque</span></div>
+          ${item.critical ? '<div class="emergency-tag">EMERGÊNCIA</div>' : ''}
+        `;
+        bloodGrid.appendChild(card);
+      });
+    };
+
+    const renderShopItems = () => {
+      shopGrid.innerHTML = '';
+      rewards.forEach(reward => {
+        const card = document.createElement('div');
+        card.className = 'shop-item';
+        card.innerHTML = `
+          <strong>${reward.title}</strong>
+          <p>${reward.description}</p>
+          <div class="shop-cost">${reward.cost} XP</div>
+          <button class="purchase-button" type="button" data-id="${reward.id}">Resgatar</button>
+        `;
+        shopGrid.appendChild(card);
+      });
+    };
+
+    const updateXp = (value) => {
+      currentXp += value;
+      if (currentXp < 0) currentXp = 0;
+      xpValueText.textContent = `${currentXp.toLocaleString('pt-BR')} XP`;
+      xpDisplayText.textContent = `${currentXp.toLocaleString('pt-BR')} XP`;
+    };
+
+    const showToast = (message) => {
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toast.dismissTimeout);
+      toast.dismissTimeout = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3600);
+    };
+
+    const tabs = document.querySelectorAll('.tab-button');
+    const panels = document.querySelectorAll('.tab-panel');
+
+    tabs.forEach(button => {
+      button.addEventListener('click', () => {
+        const target = button.dataset.tab;
+        tabs.forEach(btn => {
+          btn.classList.toggle('active', btn === button);
+          btn.setAttribute('aria-selected', btn === button ? 'true' : 'false');
+        });
+        panels.forEach(panel => {
+          panel.classList.toggle('active', panel.id === `${target}Panel`);
+        });
+      });
+    });
+
+    document.getElementById('raidButton').addEventListener('click', () => {
+      hasScheduledRaid = true;
+      showToast('Raide agendado! Vá para Check-in & QR para validar a doação.');
+      tabs.forEach(btn => {
+        if (btn.dataset.tab === 'checkin') btn.click();
+      });
+    });
+
+    document.getElementById('checkinButton').addEventListener('click', () => {
+      if (!hasScheduledRaid) {
+        showToast('Passo 1: aceite o raide para habilitar o check-in.');
+        return;
+      }
+      updateXp(500);
+      showToast('Doação validada! +500 XP creditados no perfil.');
+      if (currentXp >= 2800 && currentXp < 2900) {
+        showToast('BioPaw evoluiu! Seu pet virtual está mais forte.');
+      }
+    });
+
+    shopGrid.addEventListener('click', (event) => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      const itemId = button.dataset.id;
+      const reward = rewards.find(r => r.id === itemId);
+      if (!reward) return;
+      if (currentXp >= reward.cost) {
+        updateXp(-reward.cost);
+        showToast(`${reward.title} resgatado com sucesso!`);
+      } else {
+        showToast('XP insuficiente para resgatar este item.');
+      }
+    });
+
+    renderBloodCards();
+    renderShopItems();
+  </script>
+</body>
+</html>
